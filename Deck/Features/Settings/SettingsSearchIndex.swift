@@ -159,7 +159,7 @@ enum SettingsSearchIndex {
 
             // aiAssistant
             .init(.aiAssistant, NSLocalizedString("账户", comment: "AI settings section: accounts"),
-                  "Claude ChatGPT Cursor Gemini OpenRouter Anthropic OpenAI Ollama LM Studio"),
+                  "Claude ChatGPT Cursor Gemini OpenRouter AI/ML API Anthropic OpenAI Ollama LM Studio"),
             .init(.aiAssistant, NSLocalizedString("默认模型", comment: "AI settings section: default models")),
             .init(.aiAssistant, NSLocalizedString("对话", comment: "AI settings: chat model"),
                   NSLocalizedString("用于聊天窗口和命令行", comment: "AI settings: chat model subtitle")),

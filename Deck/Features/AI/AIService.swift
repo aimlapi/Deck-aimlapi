@@ -268,6 +268,8 @@ final class AIService {
             provider = AnthropicProvider.shared
         case .openRouter:
             provider = OpenAIAPIProvider.openRouter
+        case .aimlapi:
+            provider = OpenAIAPIProvider.aimlapi
         case .ollama:
             provider = config.localAIClient == .ollama ? OllamaProvider.shared : OpenAIAPIProvider.local
         case .claude:

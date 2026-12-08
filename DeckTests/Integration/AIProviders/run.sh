@@ -6,7 +6,7 @@ trap 'rm -rf "$test_dir"' EXIT
 cd "$project_root"
 swiftc -swift-version 5 -parse-as-library \
     Deck/Core/AI/AIContextBudget.swift Deck/Core/AI/AIModelCatalog.swift Deck/Core/AI/AIPlanUsage.swift \
-    Deck/Core/AI/AITokenEstimator.swift Deck/Core/AI/AIToolHistoryTrimmer.swift \
+    Deck/Core/AI/AITokenEstimator.swift Deck/Core/AI/AIToolHistoryTrimmer.swift Deck/Core/Security/AIMLAPIHostPolicy.swift \
     Deck/Features/AI/Accounts/AIModelCatalogCache.swift Deck/Features/AI/Accounts/AIModelChoice.swift \
     Deck/Features/AI/Accounts/AIProviderConfiguration.swift Deck/Features/AI/Accounts/AIProviderType.swift \
     Deck/Features/AI/Conversations/AIChatTranscript.swift Deck/Features/AI/Conversations/AICompactService.swift \

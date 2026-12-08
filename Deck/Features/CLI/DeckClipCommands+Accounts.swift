@@ -116,7 +116,7 @@ extension DeckClipCommands {
         case .anthropic: return configuration.anthropicBaseURL
         case .openaiAPI: return configuration.openAIBaseURL
         case .ollama: return configuration.ollamaBaseURL
-        case .claude, .chatgpt, .cursor, .gemini, .openRouter: return nil
+        case .claude, .chatgpt, .cursor, .gemini, .openRouter, .aimlapi: return nil
         }
     }
 

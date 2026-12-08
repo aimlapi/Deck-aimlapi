@@ -12,7 +12,7 @@ extension AIProviderType {
     }
 
     var isAPIKey: Bool {
-        self == .anthropic || self == .openaiAPI || self == .openRouter
+        self == .anthropic || self == .openaiAPI || self == .openRouter || self == .aimlapi
     }
 
     /// The command-line tool behind a plan, by the name people know it.
@@ -28,7 +28,7 @@ extension AIProviderType {
         case .cursor: return ["com.todesktop.230313mzl4w4u92"]
         case .gemini: return ["com.google.GeminiMacOS", "com.google.antigravity"]
         case .ollama: return LocalAIClient.configured.bundleIdentifier.map { [$0] } ?? []
-        case .anthropic, .openaiAPI, .openRouter: return []
+        case .anthropic, .openaiAPI, .openRouter, .aimlapi: return []
         }
     }
 
@@ -48,6 +48,8 @@ extension AIProviderType {
             return .tile(symbol: "key.fill", top: "4A4A4F", bottom: "1C1C1E")
         case .openRouter:
             return .mark("AIProviderOpenRouter", background: "7624F4")
+        case .aimlapi:
+            return .tile(symbol: "key.fill", top: "3A3A3C", bottom: "0B0B0C")
         case .ollama:
             return LocalAIClient.configured.iconSource
         }
@@ -65,6 +67,7 @@ extension AIProviderType {
         case .cursor: return .symbol("cube")
         case .gemini: return .symbol("sparkle")
         case .openRouter: return .asset("AIProviderOpenRouter")
+        case .aimlapi: return .symbol("key")
         }
     }
 }

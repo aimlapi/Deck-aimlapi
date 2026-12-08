@@ -51,6 +51,7 @@ Deck runs these tools in an empty folder of its own, without API keys from your 
 | **Anthropic API** | An API token. Change the **API Base URL** to use an Anthropic-compatible service. |
 | **OpenAI API** | An API token. Change the **API Base URL** to use an OpenAI-compatible service such as DeepSeek, Groq or Together. |
 | **OpenRouter** | An API token. |
+| **AI/ML API** | An API token. Deck lists the chat models that support tools and streaming. |
 
 API keys are stored in the macOS Keychain, not in Deck's settings.
 

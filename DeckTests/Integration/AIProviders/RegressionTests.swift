@@ -457,6 +457,25 @@ struct AIProviderRegressionTests {
         let nativeText = try await collect(OllamaProvider(session: session), stream: true)
         try expect(nativeText == "native works", "Native Ollama NDJSON inference")
 
+        DeckUserDefaults.aiAIMLAPIModel = ""
+        AIKeychainService.shared.keys[.aimlapi] = "fixture-aimlapi"
+        let aimlapiProvider = OpenAIAPIProvider(session: session, kind: .aimlapi)
+        try expect(aimlapiProvider.providerType == .aimlapi && aimlapiProvider.isConfigured, "AI/ML API is ready with a key and its default model")
+        for stream in [false, true] {
+            FixtureURLProtocol.handler = { request in
+                try expect(request.url?.absoluteString == "https://api.aimlapi.com/v1/chat/completions", "AI/ML API uses its own Chat Completions route")
+                try expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture-aimlapi", "AI/ML API key auth")
+                let payload = try jsonBody(request)
+                try expect(payload["model"] as? String == "openai/gpt-5.4-mini", "AI/ML API default model")
+                return stream
+                    ? (200, "text/event-stream", "data: {\"choices\":[{\"delta\":{\"content\":\"aimlapi works\"}}]}\n\ndata: [DONE]\n\n")
+                    : (200, "application/json", #"{"choices":[{"message":{"content":"aimlapi works"}}]}"#)
+            }
+            let text = try await collect(aimlapiProvider, stream: stream)
+            try expect(text == "aimlapi works", "AI/ML API streaming mode \(stream)")
+        }
+        try expect(AIKeychainService.shared.getAPIKey(for: .openRouter) == nil, "The AI/ML API key is not shared with OpenRouter")
+
         DeckUserDefaults.aiOpenAIBaseURL = "https://api.openai.com/v1"
         DeckUserDefaults.aiOpenAIModel = "gpt-6.1-terra"
         AIKeychainService.shared.keys[.openaiAPI] = "fixture-api"

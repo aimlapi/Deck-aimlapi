@@ -8,11 +8,13 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
     static let shared = OpenAIAPIProvider()
     static let local = OpenAIAPIProvider(localMode: true)
     static let openRouter = OpenAIAPIProvider(kind: .openRouter)
+    static let aimlapi = OpenAIAPIProvider(session: AIMLAPIRedirectGuard.session, kind: .aimlapi)
 
     enum Kind {
         case openAI
         case local
         case openRouter
+        case aimlapi
     }
 
     private struct ToolCallAccumulator {
@@ -59,6 +61,7 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
         case .openAI: return .openaiAPI
         case .local: return .ollama
         case .openRouter: return .openRouter
+        case .aimlapi: return .aimlapi
         }
     }
 
@@ -67,6 +70,7 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
         case .openAI: return "OpenAI API"
         case .local: return AIProviderConfiguration.fromUserDefaults().localAIClient.title
         case .openRouter: return "OpenRouter"
+        case .aimlapi: return "AI/ML API"
         }
     }
 
@@ -76,6 +80,7 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
         case .openAI: return config.openAIBaseURL
         case .local: return config.ollamaBaseURL
         case .openRouter: return AIProviderConfiguration.openRouterBaseURL
+        case .aimlapi: return AIProviderConfiguration.aimlapiBaseURL
         }
     }
 
@@ -94,7 +99,7 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
         let usual: Int
         switch kind {
         case .openAI: usual = AIProviderConfiguration.isOfficialOpenAIBaseURL(baseURL) ? 256_000 : 128_000
-        case .openRouter: usual = 128_000
+        case .openRouter, .aimlapi: usual = 128_000
         case .local: usual = 32_768
         }
         return AIModelLimits.window(of: providerType, model: currentModel, usual: usual)
@@ -920,5 +925,20 @@ final class OpenAIAPIProvider: AIProviderProtocol, @unchecked Sendable {
         let finalURL = (url ?? response.url)?.absoluteString ?? "<unknown>"
         let contentType = response.value(forHTTPHeaderField: "Content-Type") ?? "<unknown>"
         print("[OpenAIAPIProvider] URL=\(finalURL) | HTTP=\(response.statusCode) | Content-Type=\(contentType)")
+    }
+}
+
+/// Follows a redirect from AI/ML API only when it stays on the API host, so the key is never sent elsewhere.
+private nonisolated final class AIMLAPIRedirectGuard: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static let session = URLSession(configuration: .default, delegate: AIMLAPIRedirectGuard(), delegateQueue: nil)
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(AIMLAPIHostPolicy.mayCarryKey(request.url) ? request : nil)
     }
 }

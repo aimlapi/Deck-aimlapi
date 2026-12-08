@@ -42,6 +42,10 @@ enum AIModelLister {
         case .openRouter:
             let request = URLRequest(url: URL(string: AIProviderConfiguration.openRouterBaseURL + "/models")!)
             return AIModelCatalog.openRouterModels(try await fetch(request))
+        case .aimlapi:
+            // The list is public: no key is sent for it.
+            let request = URLRequest(url: URL(string: AIProviderConfiguration.aimlapiBaseURL + "/models?include=all")!)
+            return AIModelCatalog.aimlapiModels(try await fetch(request))
         case .ollama:
             let configuration = AIProviderConfiguration.fromUserDefaults()
             let native = configuration.localAIClient == .ollama

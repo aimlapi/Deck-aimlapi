@@ -85,6 +85,7 @@ enum PrefKey: String {
     case aiAnthropicEffort
     case aiGeminiEffort
     case aiOpenRouterModel
+    case aiAIMLAPIModel
     case aiRulesProviderType
     case aiRulesModel
     case aiRulesEffort

@@ -306,6 +306,35 @@ nonisolated enum AIModelCatalog {
             }
     }
 
+    /// `GET /v1/models?include=all` of AI/ML API, newest first. The list also holds image, video,
+    /// speech and embedding models; only chat models that stream and call tools are kept.
+    static func aimlapiModels(_ data: Data) -> [AIModelInfo] {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = object["data"] as? [[String: Any]] else { return [] }
+        return rows
+            .filter { row in
+                let capabilities = row["capabilities"] as? [String] ?? []
+                return row["type"] as? String == "openai/chat-completions"
+                    && capabilities.contains("tools") && capabilities.contains("streaming")
+            }
+            .sorted { released($0) > released($1) }
+            .compactMap { row in
+                guard let id = nonEmpty(row["id"] as? String) else { return nil }
+                let info = row["info"] as? [String: Any] ?? [:]
+                return AIModelInfo(
+                    id: id,
+                    name: nonEmpty(info["name"] as? String) ?? id,
+                    contextWindow: info["contextLength"] as? Int,
+                    longestAnswer: info["outputMax"] as? Int,
+                    seesPictures: takesImages((row["modalities"] as? [String: Any])?["input"])
+                )
+            }
+    }
+
+    private static func released(_ row: [String: Any]) -> String {
+        (row["info"] as? [String: Any])?["releasedAt"] as? String ?? ""
+    }
+
     /// `GET /api/tags` of Ollama.
     static func ollamaModels(_ data: Data) -> [AIModelInfo] {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

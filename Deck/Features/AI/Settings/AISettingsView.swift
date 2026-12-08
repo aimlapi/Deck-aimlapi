@@ -128,6 +128,7 @@ struct AISettingsView: View {
             entry(.anthropic) { keyForm = AIKeyForm(provider: .anthropic) },
             entry(.openaiAPI) { keyForm = AIKeyForm(provider: .openaiAPI) },
             entry(.openRouter) { keyForm = AIKeyForm(provider: .openRouter) },
+            entry(.aimlapi) { keyForm = AIKeyForm(provider: .aimlapi) },
             .separator,
             .header(NSLocalizedString("本机", comment: "AI settings: local models"))
         ] + LocalAIClient.allCases.map { client in

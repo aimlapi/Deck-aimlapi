@@ -51,6 +51,7 @@ Deck 在自己的空文件夹里运行这些工具，不带入你环境中的 AP
 | **Anthropic API** | API Token。修改 **API 接口地址** 即可使用兼容 Anthropic 的服务。 |
 | **OpenAI API** | API Token。修改 **API 接口地址** 即可使用 DeepSeek、Groq、Together 等兼容 OpenAI 的服务。 |
 | **OpenRouter** | API Token。 |
+| **AI/ML API** | API Token。Deck 只列出支持工具调用和流式输出的对话模型。 |
 
 API 密钥保存在 macOS 钥匙串中，不保存在 Deck 的设置里。
 

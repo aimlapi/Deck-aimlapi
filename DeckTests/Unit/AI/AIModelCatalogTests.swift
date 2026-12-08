@@ -209,6 +209,27 @@ struct AIModelCatalogTests {
         #expect(ollama.map(\.id) == ["qwen3:8b", "llama4"])
     }
 
+    @Test("AI/ML API keeps chat models that stream and call tools, newest first")
+    func aimlapiModels() {
+        let models = AIModelCatalog.aimlapiModels(data("""
+        {"data":[
+          {"id":"a/old","type":"openai/chat-completions","capabilities":["streaming","tools"],
+           "info":{"name":"Old","releasedAt":"2025-01-02","contextLength":128000,"outputMax":16384},
+           "modalities":{"input":["text"]}},
+          {"id":"b/new","type":"openai/chat-completions","capabilities":["streaming","tools","vision"],
+           "info":{"releasedAt":"2026-03-17"},"modalities":{"input":["image","text"]}},
+          {"id":"c/no-tools","type":"openai/chat-completions","capabilities":["streaming"],"info":{"releasedAt":"2026-05-01"}},
+          {"id":"d/image","type":"openai/images","capabilities":["streaming","tools"],"info":{"releasedAt":"2026-06-01"}},
+          {"type":"openai/chat-completions","capabilities":["streaming","tools"]}
+        ]}
+        """))
+        #expect(models.map(\.id) == ["b/new", "a/old"])
+        #expect(models.map(\.name) == ["b/new", "Old"])
+        #expect(models[1].contextWindow == 128_000 && models[1].longestAnswer == 16_384)
+        #expect(models.map(\.seesPictures) == [true, false])
+        #expect(AIModelCatalog.aimlapiModels(data(#"{"models":[]}"#)).isEmpty)
+    }
+
     // MARK: Pictures
 
     @Test("Lists that say which models see pictures are believed")

@@ -173,7 +173,7 @@ final class AIAccountStore: ObservableObject {
         switch provider {
         case .chatgpt:
             AIOAuthService.shared.logout()
-        case .anthropic, .openaiAPI, .openRouter, .ollama:
+        case .anthropic, .openaiAPI, .openRouter, .aimlapi, .ollama:
             AIKeychainService.shared.deleteAPIKey(for: provider)
         case .claude, .cursor, .gemini:
             break
@@ -414,7 +414,7 @@ final class AIAccountStore: ObservableObject {
                 email: claims.email ?? tokens?.userEmail,
                 plan: claims.plan
             )
-        case .anthropic, .openaiAPI, .openRouter:
+        case .anthropic, .openaiAPI, .openRouter, .aimlapi:
             guard let hint = AIKeychainService.shared.apiKeyHint(for: provider) else {
                 return Identity(signedIn: false, status: .signedOut)
             }

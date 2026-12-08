@@ -14,6 +14,7 @@ enum AIProviderType: String, CaseIterable, Codable, Identifiable, Sendable {
     case anthropic
     case openaiAPI = "openai_api"
     case openRouter = "openrouter"
+    case aimlapi
     case ollama
 
     var id: String { rawValue }
@@ -32,13 +33,19 @@ enum AIProviderType: String, CaseIterable, Codable, Identifiable, Sendable {
         case .anthropic: return NSLocalizedString("Anthropic API", comment: "AI provider: Anthropic API")
         case .openaiAPI: return NSLocalizedString("OpenAI API", comment: "AI provider: OpenAI API")
         case .openRouter: return "OpenRouter"
+        case .aimlapi: return "AI/ML API"
         case .ollama: return NSLocalizedString("本地 AI", comment: "AI provider: local AI")
         }
     }
 
     /// The model used when none was chosen: the first of the provider's own list when Deck has read it.
     nonisolated var defaultModel: String {
-        if let first = AIModelCatalogCache.models(for: self).first {
+        let listed = AIModelCatalogCache.models(for: self)
+        // AI/ML API lists hundreds of models from many makers, newest first; its newest is not a sensible first pick.
+        if self == .aimlapi, listed.contains(where: { $0.id == fallbackModel }) {
+            return fallbackModel
+        }
+        if let first = listed.first {
             return first.id
         }
         return fallbackModel
@@ -52,6 +59,7 @@ enum AIProviderType: String, CaseIterable, Codable, Identifiable, Sendable {
         case .cursor: return "auto"
         case .gemini: return "gemini-4-neon"
         case .anthropic: return "claude-sonnet-5-5"
+        case .aimlapi: return "openai/gpt-5.4-mini"
         case .openRouter, .ollama: return ""
         }
     }
